@@ -3,290 +3,433 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GreekzWorld 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>GreekzWorld V2</title>
 <style>
-* { box-sizing:border-box }
-body {
-  margin:0;
-  overflow:hidden;
-  background:#07140c;
-  font-family:Arial;
-  color:white;
-}
-#game { width:100vw;height:100vh;display:block }
-#ui {
-  position:fixed;top:15px;left:15px;
-  z-index:5;
-  background:#07140ccc;
-  padding:14px;border:1px solid #8cff70;
-  border-radius:10px;
-}
-#ui h2 {margin:0;color:#a8ff75}
-#help {font-size:12px;color:#ddd;margin-top:7px}
-#controls {
-  position:fixed;bottom:25px;left:20px;
-  display:grid;grid-template-columns:55px 55px 55px;
-  gap:5px;z-index:10;
-}
-#controls button {
-  height:55px;border:1px solid #a8ff75;
-  border-radius:12px;background:#102b1dcc;
-  color:white;font-size:22px;
-  touch-action:none;
-}
-#controls button:active {background:#69a947}
-#look {
- position:fixed;bottom:25px;right:20px;
- z-index:10;display:flex;gap:8px;
-}
-#look button {
- width:55px;height:55px;border:1px solid #a8ff75;
- border-radius:12px;background:#102b1dcc;
- color:white;font-size:20px;touch-action:none;
-}
-@media (pointer:fine) {
- #controls,#look {opacity:.45}
-}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#071b20;font-family:Arial;color:white}
+canvas{display:block}
+#hud{position:fixed;top:15px;left:15px;z-index:5;
+background:#071b20c9;border:1px solid #8aff8a;
+padding:14px;border-radius:12px;pointer-events:none}
+#hud h2{margin:0;color:#9cff81}
+#stats{font-size:12px;margin-top:8px;color:#d9f5d5}
+#message{position:fixed;top:15px;right:15px;
+background:#071b20c9;padding:12px;border-radius:10px;
+font-size:12px}
+#controls{position:fixed;bottom:20px;left:18px;
+display:grid;grid-template-columns:58px 58px 58px;gap:5px}
+button{background:#153d2ed9;color:white;border:1px solid #9cff81;
+border-radius:13px;font-size:22px;height:55px;
+touch-action:none}
+#look{position:fixed;bottom:25px;right:20px;display:flex;gap:8px}
+#look button{width:55px}
+#loading{position:fixed;inset:0;display:grid;place-items:center;
+background:#071b20;z-index:20;text-align:center}
+@media(pointer:fine){#controls,#look{opacity:.35}}
 </style>
 </head>
 <body>
 
-<div id="ui">
-  <h2>🦖 GreekzWorld</h2>
-  <div>PREHISTORIC ISLAND</div>
-  <div id="status">Loading world...</div>
-  <div id="help">WASD / Arrow Keys to move</div>
+<div id="loading">
+ <div>
+  <h1 style="color:#9cff81">🦖 GREEKZWORLD</h1>
+  <p>Building Prehistoric Island...</p>
+ </div>
 </div>
 
+<div id="hud">
+ <h2>🦖 GreekzWorld</h2>
+ <div>PREHISTORIC SURVIVAL</div>
+ <div id="stats">Loading...</div>
+</div>
+<div id="message">🌴 LOST ISLAND</div>
+
 <div id="controls">
-  <span></span><button data-key="w">▲</button><span></span>
-  <button data-key="a">◀</button>
-  <button data-key="s">▼</button>
-  <button data-key="d">▶</button>
+ <span></span><button data-k="w">▲</button><span></span>
+ <button data-k="a">◀</button>
+ <button data-k="s">▼</button>
+ <button data-k="d">▶</button>
 </div>
 <div id="look">
-  <button data-key="q">↶</button>
-  <button data-key="e">↷</button>
+ <button data-k="q">↶</button>
+ <button data-k="e">↷</button>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
-const status = document.getElementById("status");
-
-if (!window.THREE) {
- status.textContent = "Internet connection needed to load 3D.";
- throw new Error("Three.js failed to load");
+if(!window.THREE){
+ document.querySelector("#loading").innerHTML=
+ "<h2>Internet connection required for 3D graphics</h2>";
+ throw new Error("Three.js unavailable");
 }
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x83c9dc);
-scene.fog = new THREE.Fog(0x83c9dc,35,100);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x8bc7d5);
+scene.fog=new THREE.FogExp2(0x9cc9c5,0.007);
 
-const camera = new THREE.PerspectiveCamera(
- 65,innerWidth/innerHeight,0.1,150
+const camera=new THREE.PerspectiveCamera(
+ 65,innerWidth/innerHeight,0.1,250
 );
 
-const renderer = new THREE.WebGLRenderer({
- antialias:false
+const renderer=new THREE.WebGLRenderer({
+ antialias:true,powerPreference:"low-power"
 });
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-renderer.shadowMap.enabled=false;
-document.body.insertBefore(renderer.domElement,
- document.body.firstChild);
-renderer.domElement.id="game";
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x344d27,2));
+// LIGHTING
+scene.add(new THREE.HemisphereLight(0xc9eeff,0x394b2a,2));
 
-const sun = new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(20,35,15);
+const sun=new THREE.DirectionalLight(0xffe8c2,2.3);
+sun.position.set(-35,60,-25);
+sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-45;
+sun.shadow.camera.right=45;
+sun.shadow.camera.top=45;
+sun.shadow.camera.bottom=-45;
 scene.add(sun);
 
-// Island ground
-const ground = new THREE.Mesh(
- new THREE.PlaneGeometry(180,180,1,1),
- new THREE.MeshLambertMaterial({color:0x477c38})
+// SKY
+const sky=new THREE.Mesh(
+ new THREE.SphereGeometry(200,24,16),
+ new THREE.MeshBasicMaterial({
+  color:0x83c6dc,side:THREE.BackSide
+ })
 );
-ground.rotation.x=-Math.PI/2;
-ground.position.y=-0.15;
-scene.add(ground);
+scene.add(sky);
 
-// Water
-const water = new THREE.Mesh(
- new THREE.PlaneGeometry(300,300),
- new THREE.MeshBasicMaterial({color:0x267caa})
+// MATERIALS
+const grass=new THREE.MeshStandardMaterial({
+ color:0x547f35,roughness:1
+});
+const darkGrass=new THREE.MeshStandardMaterial({
+ color:0x345b2b,roughness:1
+});
+const bark=new THREE.MeshStandardMaterial({
+ color:0x60402a,roughness:1
+});
+const leaf=new THREE.MeshStandardMaterial({
+ color:0x276d35,roughness:1
+});
+const rockMat=new THREE.MeshStandardMaterial({
+ color:0x777d70,roughness:1
+});
+
+// ISLAND
+const island=new THREE.Mesh(
+ new THREE.CircleGeometry(90,80),grass
 );
-water.rotation.x=-Math.PI/2;
-water.position.y=-0.5;
-scene.add(water);
+island.rotation.x=-Math.PI/2;
+island.position.y=-0.3;
+island.receiveShadow=true;
+scene.add(island);
 
-// Rocks
-function rock(x,z,size) {
+// OCEAN
+const ocean=new THREE.Mesh(
+ new THREE.CircleGeometry(160,64),
+ new THREE.MeshStandardMaterial({
+  color:0x247d9c,roughness:0.35,
+  metalness:0.1
+ })
+);
+ocean.rotation.x=-Math.PI/2;
+ocean.position.y=-1;
+scene.add(ocean);
+
+// BEACH
+const beach=new THREE.Mesh(
+ new THREE.RingGeometry(82,90,80),
+ new THREE.MeshStandardMaterial({color:0xb8a575})
+);
+beach.rotation.x=-Math.PI/2;
+beach.position.y=-0.25;
+scene.add(beach);
+
+// MOUNTAINS
+function mountain(x,z,size){
  const m=new THREE.Mesh(
-  new THREE.DodecahedronGeometry(size,0),
-  new THREE.MeshLambertMaterial({color:0x777b69})
+  new THREE.ConeGeometry(size,size*2.3,7),
+  new THREE.MeshStandardMaterial({
+   color:0x526b53,roughness:1
+  })
  );
- m.position.set(x,size*.5,z);
+ m.position.set(x,size*1.05-0.2,z);
+ m.castShadow=true;
  scene.add(m);
+ const snow=new THREE.Mesh(
+  new THREE.ConeGeometry(size*.25,size*.65,7),
+  new THREE.MeshStandardMaterial({color:0xd5e2dc})
+ );
+ snow.position.set(x,size*2.05-0.2,z);
+ scene.add(snow);
 }
 
-// Trees
-function tree(x,z) {
+mountain(-55,-50,20);
+mountain(48,-58,23);
+mountain(-65,40,17);
+mountain(65,35,20);
+
+// TREES
+const trees=[];
+function makeTree(x,z,s=1){
  const g=new THREE.Group();
 
  const trunk=new THREE.Mesh(
-  new THREE.CylinderGeometry(.25,.4,3,5),
-  new THREE.MeshLambertMaterial({color:0x72502c})
+  new THREE.CylinderGeometry(.3,.55,4*s,7),
+  bark
  );
- trunk.position.y=1.5;
+ trunk.position.y=2*s;
+ trunk.castShadow=true;
  g.add(trunk);
 
- const leaves=new THREE.Mesh(
-  new THREE.ConeGeometry(2.1,5,5),
-  new THREE.MeshLambertMaterial({color:0x236b32})
- );
- leaves.position.y=4;
- g.add(leaves);
-
+ for(let i=0;i<3;i++){
+  const crown=new THREE.Mesh(
+   new THREE.ConeGeometry((2.5-i*.25)*s,4*s,7),
+   i===1?darkGrass:leaf
+  );
+  crown.position.y=(4.2+i*1.25)*s;
+  crown.castShadow=true;
+  g.add(crown);
+ }
  g.position.set(x,0,z);
+ g.rotation.y=Math.random()*6;
  scene.add(g);
+ trees.push(g);
 }
 
-for(let i=0;i<100;i++){
- const x=(Math.random()-.5)*100;
- const z=(Math.random()-.5)*100;
- if(Math.hypot(x,z)<7) continue;
- tree(x,z);
+for(let i=0;i<130;i++){
+ let a=Math.random()*Math.PI*2;
+ let r=10+Math.random()*72;
+ makeTree(Math.cos(a)*r,Math.sin(a)*r,.7+Math.random()*.65);
 }
 
-for(let i=0;i<35;i++){
- rock((Math.random()-.5)*85,
-      (Math.random()-.5)*85,
-      .5+Math.random()*1.3);
+// ROCKS
+for(let i=0;i<65;i++){
+ const a=Math.random()*Math.PI*2;
+ const r=8+Math.random()*75;
+ const size=.5+Math.random()*2;
+ const m=new THREE.Mesh(
+  new THREE.DodecahedronGeometry(size,1),
+  rockMat
+ );
+ m.position.set(Math.cos(a)*r,size*.45,Math.sin(a)*r);
+ m.rotation.set(Math.random(),Math.random(),Math.random());
+ m.castShadow=true;
+ scene.add(m);
 }
 
-// Player
+// GRASS DETAILS
+const grassMat=new THREE.MeshStandardMaterial({
+ color:0x82a84c,roughness:1
+});
+for(let i=0;i<350;i++){
+ const x=(Math.random()-.5)*150;
+ const z=(Math.random()-.5)*150;
+ if(Math.hypot(x,z)>82)continue;
+ const m=new THREE.Mesh(
+  new THREE.ConeGeometry(.12,.65,3),grassMat
+ );
+ m.position.set(x,.25,z);
+ m.rotation.z=(Math.random()-.5)*.3;
+ scene.add(m);
+}
+
+// PLAYER
 const player=new THREE.Group();
+const skin=new THREE.MeshStandardMaterial({color:0xc99570});
+const shirt=new THREE.MeshStandardMaterial({
+ color:0x294d9a,roughness:.8
+});
+const pants=new THREE.MeshStandardMaterial({color:0x252b35});
 
-const body=new THREE.Mesh(
- new THREE.CapsuleGeometry(.55,.9,3,6),
- new THREE.MeshLambertMaterial({color:0x3678cf})
-);
-body.position.y=1.2;
-player.add(body);
-
-const head=new THREE.Mesh(
- new THREE.SphereGeometry(.4,8,6),
- new THREE.MeshLambertMaterial({color:0xd7aa83})
-);
-head.position.y=2.15;
-player.add(head);
-
-player.position.set(0,0,0);
+function playerPart(geo,mat,x,y,z){
+ const m=new THREE.Mesh(geo,mat);
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ player.add(m);
+ return m;
+}
+playerPart(new THREE.CapsuleGeometry(.43,.9,4,8),shirt,0,1.2,0);
+playerPart(new THREE.SphereGeometry(.34,12,10),skin,0,2.05,0);
+const legs=[];
+for(let x of [-.2,.2]){
+ const leg=playerPart(
+  new THREE.CylinderGeometry(.14,.18,.75,8),
+  pants,x,.55,0
+ );
+ legs.push(leg);
+}
+player.position.set(0,0,5);
 scene.add(player);
 
-// Dinosaur
+// DETAILED DINOSAUR
 const dino=new THREE.Group();
-const green=new THREE.MeshLambertMaterial({color:0x638d38});
-const darkGreen=new THREE.MeshLambertMaterial({color:0x385e27});
-
-function part(geometry,material,x,y,z,sx,sy,sz){
- const m=new THREE.Mesh(geometry,material);
+const dinoMat=new THREE.MeshStandardMaterial({
+ color:0x668f3d,roughness:.9
+});
+const bellyMat=new THREE.MeshStandardMaterial({
+ color:0xa8a16c
+});
+function dpart(geo,mat,x,y,z){
+ const m=new THREE.Mesh(geo,mat);
  m.position.set(x,y,z);
- m.scale.set(sx,sy,sz);
+ m.castShadow=true;
  dino.add(m);
  return m;
 }
 
-part(new THREE.SphereGeometry(1,8,6),green,0,1.5,0,1.3,.8,1.8);
-part(new THREE.SphereGeometry(.65,8,6),green,0,2.2,-1.3,.65,.65,.8);
-part(new THREE.SphereGeometry(.35,8,6),green,0,2.1,-2,.4,.35,.5);
-part(new THREE.ConeGeometry(.3,2,6),darkGreen,0,1.6,2,1,1,1);
+// Body and belly
+dpart(new THREE.SphereGeometry(1,16,12),
+ dinoMat,0,1.65,0).scale.set(1.05,.8,1.6);
+dpart(new THREE.SphereGeometry(.8,12,10),
+ bellyMat,0,1.25,-.1).scale.set(.9,.45,1.35);
 
-for(const x of [-.75,.75]){
- part(new THREE.CylinderGeometry(.2,.3,1,6),green,x,.5,.4,1,1,1);
+// Neck and head
+dpart(new THREE.CylinderGeometry(.35,.55,1.5,10),
+ dinoMat,0,2.25,-1.25).rotation.x=-.55;
+dpart(new THREE.SphereGeometry(.65,16,12),
+ dinoMat,0,2.8,-2);
+dpart(new THREE.BoxGeometry(.75,.32,1.05),
+ dinoMat,0,2.48,-2.55);
+dpart(new THREE.SphereGeometry(.1,8,8),
+ new THREE.MeshBasicMaterial({color:0xffcf40}),
+ .42,2.95,-2.4);
+dpart(new THREE.SphereGeometry(.1,8,8),
+ new THREE.MeshBasicMaterial({color:0xffcf40}),
+ -.42,2.95,-2.4);
+
+// Tail
+const tail=dpart(new THREE.ConeGeometry(.55,3.2,10),
+ dinoMat,0,1.55,2.1);
+tail.rotation.x=Math.PI/2;
+
+// Legs
+for(let x of [-.65,.65]){
+ const leg=dpart(new THREE.CylinderGeometry(.23,.34,1.1,8),
+ dinoMat,x,.55,.5);
+ const foot=dpart(new THREE.BoxGeometry(.65,.2,.55),
+ dinoMat,x,.12,-.05);
 }
-dino.position.set(4,0,-12);
+dino.position.set(9,0,-13);
 scene.add(dino);
 
-// Controls
+// CLOUDS
+const clouds=[];
+const cloudMat=new THREE.MeshBasicMaterial({color:0xf1f6ee});
+for(let i=0;i<12;i++){
+ const g=new THREE.Group();
+ for(let j=0;j<4;j++){
+  const c=new THREE.Mesh(
+   new THREE.SphereGeometry(2+Math.random()*1.5,8,6),
+   cloudMat
+  );
+  c.position.set(j*2.1,Math.random()*1.2,0);
+  c.scale.y=.55;
+  g.add(c);
+ }
+ g.position.set((Math.random()-.5)*180,35+Math.random()*15,
+ (Math.random()-.5)*160);
+ scene.add(g);
+ clouds.push(g);
+}
+
+// CONTROLS
 const keys={};
 let angle=0;
-
 addEventListener("keydown",e=>{
  keys[e.key.toLowerCase()]=true;
 });
 addEventListener("keyup",e=>{
  keys[e.key.toLowerCase()]=false;
 });
-
-document.querySelectorAll("[data-key]").forEach(btn=>{
- const key=btn.dataset.key;
- btn.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  keys[key]=true;
-  btn.setPointerCapture(e.pointerId);
+document.querySelectorAll("[data-k]").forEach(b=>{
+ const k=b.dataset.k;
+ b.addEventListener("pointerdown",e=>{
+  e.preventDefault();keys[k]=true;
+  b.setPointerCapture(e.pointerId);
  });
- function release(e){keys[key]=false}
- btn.addEventListener("pointerup",release);
- btn.addEventListener("pointercancel",release);
- btn.addEventListener("lostpointercapture",release);
+ function release(){keys[k]=false}
+ b.addEventListener("pointerup",release);
+ b.addEventListener("pointercancel",release);
+ b.addEventListener("lostpointercapture",release);
 });
 
-camera.position.set(0,5,8);
+// CAMERA
+camera.position.set(0,6,14);
+let clock=new THREE.Clock();
+let frame=0;
 
 function animate(){
  requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ frame+=dt;
 
- let forward=0,side=0;
- if(keys.w||keys.arrowup) forward=1;
- if(keys.s||keys.arrowdown) forward=-1;
- if(keys.a||keys.arrowleft) side=-1;
- if(keys.d||keys.arrowright) side=1;
+ let f=0,s=0;
+ if(keys.w||keys.arrowup)f++;
+ if(keys.s||keys.arrowdown)f--;
+ if(keys.a||keys.arrowleft)s--;
+ if(keys.d||keys.arrowright)s++;
 
- if(keys.q) angle+=.025;
- if(keys.e) angle-=.025;
+ if(keys.q)angle+=dt*1.5;
+ if(keys.e)angle-=dt*1.5;
 
- const moving=forward!==0||side!==0;
-
- if(moving){
-  const dx=Math.sin(angle)*forward+
-           Math.cos(angle)*side;
-  const dz=-Math.cos(angle)*forward+
-           Math.sin(angle)*side;
-  const length=Math.hypot(dx,dz);
-  player.position.x+=dx/length*.11;
-  player.position.z+=dz/length*.11;
+ if(f||s){
+  const dx=Math.sin(angle)*f+Math.cos(angle)*s;
+  const dz=-Math.cos(angle)*f+Math.sin(angle)*s;
+  const l=Math.hypot(dx,dz);
+  player.position.x+=dx/l*7*dt;
+  player.position.z+=dz/l*7*dt;
   player.rotation.y=Math.atan2(dx,-dz);
  }
 
- player.position.x=Math.max(-65,Math.min(65,player.position.x));
- player.position.z=Math.max(-65,Math.min(65,player.position.z));
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-75,75);
+ player.position.z=THREE.MathUtils.clamp(player.position.z,-75,75);
+
+ const moving=!!(f||s);
+ legs.forEach((leg,i)=>{
+  leg.rotation.x=moving?Math.sin(frame*9+i*Math.PI)*.45:0;
+ });
 
  const target=new THREE.Vector3(
-  player.position.x+Math.sin(angle)*8,
-  5,
-  player.position.z+Math.cos(angle)*8
+  player.position.x+Math.sin(angle)*10,
+  player.position.y+6,
+  player.position.z+Math.cos(angle)*10
  );
- camera.position.lerp(target,.08);
- camera.lookAt(
-  player.position.x,1.3,player.position.z
- );
+ camera.position.lerp(target,1-Math.pow(.001,dt));
+ camera.lookAt(player.position.x,1.5,player.position.z);
 
- dino.rotation.y=Math.sin(Date.now()*.0004)*.12;
+ dino.position.x=9+Math.sin(frame*.35)*2;
+ dino.position.z=-13+Math.cos(frame*.35)*2;
+ dino.rotation.y=Math.sin(frame*.3)*.3;
+
+ clouds.forEach((c,i)=>{
+  c.position.x+=dt*(.4+i*.025);
+  if(c.position.x>110)c.position.x=-110;
+ });
+
+ sun.position.x=-35+Math.sin(frame*.02)*5;
+
+ document.querySelector("#stats").textContent=
+ "🌴 Island Explorer | FPS: "+Math.round(1/dt);
 
  renderer.render(scene,camera);
 }
-
-status.textContent="🌴 World Loaded";
-animate();
 
 addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
 });
+animate();
+document.querySelector("#loading").style.display="none";
 </script>
 </body>
 </html>
