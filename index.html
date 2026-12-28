@@ -3,85 +3,290 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GreekzWorld</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GreekzWorld 3D</title>
 <style>
-* { box-sizing: border-box; }
+* { box-sizing:border-box }
 body {
-  margin: 0;
-  background: #101a14;
-  color: white;
-  font-family: Arial, sans-serif;
+  margin:0;
+  overflow:hidden;
+  background:#07140c;
+  font-family:Arial;
+  color:white;
 }
-header {
-  text-align: center;
-  padding: 45px 15px;
-  background: linear-gradient(135deg,#102c20,#172b45);
+#game { width:100vw;height:100vh;display:block }
+#ui {
+  position:fixed;top:15px;left:15px;
+  z-index:5;
+  background:#07140ccc;
+  padding:14px;border:1px solid #8cff70;
+  border-radius:10px;
 }
-h1 { font-size: 42px; margin: 0; color: #a8ff75; }
-header p { color: #d0dfd0; }
-.world {
-  min-height: 65vh;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  padding: 30px;
-  background:
-    linear-gradient(#0005,#0008),
-    url("https://images.unsplash.com/photo-1511497584788-876760111969?w=1200")
-    center/cover;
+#ui h2 {margin:0;color:#a8ff75}
+#help {font-size:12px;color:#ddd;margin-top:7px}
+#controls {
+  position:fixed;bottom:25px;left:20px;
+  display:grid;grid-template-columns:55px 55px 55px;
+  gap:5px;z-index:10;
 }
-.panel {
-  background: #101a14dd;
-  padding: 30px;
-  border: 1px solid #8cff70;
-  border-radius: 15px;
-  max-width: 420px;
-  width: 100%;
+#controls button {
+  height:55px;border:1px solid #a8ff75;
+  border-radius:12px;background:#102b1dcc;
+  color:white;font-size:22px;
+  touch-action:none;
 }
-button {
-  padding: 15px 30px;
-  background: #8cff70;
-  color: #102014;
-  border: 0;
-  border-radius: 8px;
-  font-weight: bold;
-  cursor: pointer;
-  font-size: 17px;
+#controls button:active {background:#69a947}
+#look {
+ position:fixed;bottom:25px;right:20px;
+ z-index:10;display:flex;gap:8px;
 }
-button:hover { background: white; }
-#status { color: #b8ff9e; margin-top: 20px; }
-footer {
-  text-align: center;
-  padding: 20px;
-  color: #aaa;
+#look button {
+ width:55px;height:55px;border:1px solid #a8ff75;
+ border-radius:12px;background:#102b1dcc;
+ color:white;font-size:20px;touch-action:none;
+}
+@media (pointer:fine) {
+ #controls,#look {opacity:.45}
 }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>🦖 GreekzWorld</h1>
-  <p>ENTER THE LOST DINOSAUR WORLD</p>
-</header>
+<div id="ui">
+  <h2>🦖 GreekzWorld</h2>
+  <div>PREHISTORIC ISLAND</div>
+  <div id="status">Loading world...</div>
+  <div id="help">WASD / Arrow Keys to move</div>
+</div>
 
-<main class="world">
-  <div class="panel">
-    <h2>Welcome Survivor!</h2>
-    <p>Explore a mysterious prehistoric island.</p>
-    <button onclick="startGame()">START GAME</button>
-    <p id="status">Your adventure awaits...</p>
-  </div>
-</main>
+<div id="controls">
+  <span></span><button data-key="w">▲</button><span></span>
+  <button data-key="a">◀</button>
+  <button data-key="s">▼</button>
+  <button data-key="d">▶</button>
+</div>
+<div id="look">
+  <button data-key="q">↶</button>
+  <button data-key="e">↷</button>
+</div>
 
-<footer>GreekzWorld © 2026</footer>
-
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
-function startGame() {
-  document.getElementById("status").textContent =
-    "Your adventure is beginning! 🦖";
-}
-</script>
+const status = document.getElementById("status");
 
+if (!window.THREE) {
+ status.textContent = "Internet connection needed to load 3D.";
+ throw new Error("Three.js failed to load");
+}
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x83c9dc);
+scene.fog = new THREE.Fog(0x83c9dc,35,100);
+
+const camera = new THREE.PerspectiveCamera(
+ 65,innerWidth/innerHeight,0.1,150
+);
+
+const renderer = new THREE.WebGLRenderer({
+ antialias:false
+});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.shadowMap.enabled=false;
+document.body.insertBefore(renderer.domElement,
+ document.body.firstChild);
+renderer.domElement.id="game";
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x344d27,2));
+
+const sun = new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(20,35,15);
+scene.add(sun);
+
+// Island ground
+const ground = new THREE.Mesh(
+ new THREE.PlaneGeometry(180,180,1,1),
+ new THREE.MeshLambertMaterial({color:0x477c38})
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-0.15;
+scene.add(ground);
+
+// Water
+const water = new THREE.Mesh(
+ new THREE.PlaneGeometry(300,300),
+ new THREE.MeshBasicMaterial({color:0x267caa})
+);
+water.rotation.x=-Math.PI/2;
+water.position.y=-0.5;
+scene.add(water);
+
+// Rocks
+function rock(x,z,size) {
+ const m=new THREE.Mesh(
+  new THREE.DodecahedronGeometry(size,0),
+  new THREE.MeshLambertMaterial({color:0x777b69})
+ );
+ m.position.set(x,size*.5,z);
+ scene.add(m);
+}
+
+// Trees
+function tree(x,z) {
+ const g=new THREE.Group();
+
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.25,.4,3,5),
+  new THREE.MeshLambertMaterial({color:0x72502c})
+ );
+ trunk.position.y=1.5;
+ g.add(trunk);
+
+ const leaves=new THREE.Mesh(
+  new THREE.ConeGeometry(2.1,5,5),
+  new THREE.MeshLambertMaterial({color:0x236b32})
+ );
+ leaves.position.y=4;
+ g.add(leaves);
+
+ g.position.set(x,0,z);
+ scene.add(g);
+}
+
+for(let i=0;i<100;i++){
+ const x=(Math.random()-.5)*100;
+ const z=(Math.random()-.5)*100;
+ if(Math.hypot(x,z)<7) continue;
+ tree(x,z);
+}
+
+for(let i=0;i<35;i++){
+ rock((Math.random()-.5)*85,
+      (Math.random()-.5)*85,
+      .5+Math.random()*1.3);
+}
+
+// Player
+const player=new THREE.Group();
+
+const body=new THREE.Mesh(
+ new THREE.CapsuleGeometry(.55,.9,3,6),
+ new THREE.MeshLambertMaterial({color:0x3678cf})
+);
+body.position.y=1.2;
+player.add(body);
+
+const head=new THREE.Mesh(
+ new THREE.SphereGeometry(.4,8,6),
+ new THREE.MeshLambertMaterial({color:0xd7aa83})
+);
+head.position.y=2.15;
+player.add(head);
+
+player.position.set(0,0,0);
+scene.add(player);
+
+// Dinosaur
+const dino=new THREE.Group();
+const green=new THREE.MeshLambertMaterial({color:0x638d38});
+const darkGreen=new THREE.MeshLambertMaterial({color:0x385e27});
+
+function part(geometry,material,x,y,z,sx,sy,sz){
+ const m=new THREE.Mesh(geometry,material);
+ m.position.set(x,y,z);
+ m.scale.set(sx,sy,sz);
+ dino.add(m);
+ return m;
+}
+
+part(new THREE.SphereGeometry(1,8,6),green,0,1.5,0,1.3,.8,1.8);
+part(new THREE.SphereGeometry(.65,8,6),green,0,2.2,-1.3,.65,.65,.8);
+part(new THREE.SphereGeometry(.35,8,6),green,0,2.1,-2,.4,.35,.5);
+part(new THREE.ConeGeometry(.3,2,6),darkGreen,0,1.6,2,1,1,1);
+
+for(const x of [-.75,.75]){
+ part(new THREE.CylinderGeometry(.2,.3,1,6),green,x,.5,.4,1,1,1);
+}
+dino.position.set(4,0,-12);
+scene.add(dino);
+
+// Controls
+const keys={};
+let angle=0;
+
+addEventListener("keydown",e=>{
+ keys[e.key.toLowerCase()]=true;
+});
+addEventListener("keyup",e=>{
+ keys[e.key.toLowerCase()]=false;
+});
+
+document.querySelectorAll("[data-key]").forEach(btn=>{
+ const key=btn.dataset.key;
+ btn.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  keys[key]=true;
+  btn.setPointerCapture(e.pointerId);
+ });
+ function release(e){keys[key]=false}
+ btn.addEventListener("pointerup",release);
+ btn.addEventListener("pointercancel",release);
+ btn.addEventListener("lostpointercapture",release);
+});
+
+camera.position.set(0,5,8);
+
+function animate(){
+ requestAnimationFrame(animate);
+
+ let forward=0,side=0;
+ if(keys.w||keys.arrowup) forward=1;
+ if(keys.s||keys.arrowdown) forward=-1;
+ if(keys.a||keys.arrowleft) side=-1;
+ if(keys.d||keys.arrowright) side=1;
+
+ if(keys.q) angle+=.025;
+ if(keys.e) angle-=.025;
+
+ const moving=forward!==0||side!==0;
+
+ if(moving){
+  const dx=Math.sin(angle)*forward+
+           Math.cos(angle)*side;
+  const dz=-Math.cos(angle)*forward+
+           Math.sin(angle)*side;
+  const length=Math.hypot(dx,dz);
+  player.position.x+=dx/length*.11;
+  player.position.z+=dz/length*.11;
+  player.rotation.y=Math.atan2(dx,-dz);
+ }
+
+ player.position.x=Math.max(-65,Math.min(65,player.position.x));
+ player.position.z=Math.max(-65,Math.min(65,player.position.z));
+
+ const target=new THREE.Vector3(
+  player.position.x+Math.sin(angle)*8,
+  5,
+  player.position.z+Math.cos(angle)*8
+ );
+ camera.position.lerp(target,.08);
+ camera.lookAt(
+  player.position.x,1.3,player.position.z
+ );
+
+ dino.rotation.y=Math.sin(Date.now()*.0004)*.12;
+
+ renderer.render(scene,camera);
+}
+
+status.textContent="🌴 World Loaded";
+animate();
+
+addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+</script>
 </body>
 </html>
