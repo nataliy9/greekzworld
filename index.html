@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,150 +6,196 @@
 <title>GREEKZWORLD | Dinosaur Survival</title>
 
 <style>
-*{box-sizing:border-box}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
 body{
- margin:0;overflow:hidden;background:#07100d;
- color:white;font-family:Arial,sans-serif;
+ margin:0;overflow:hidden;background:#040806;
+ color:#e8f5e9;font-family:'Segoe UI',system-ui,Arial,sans-serif;
 }
 canvas{display:block}
 button{cursor:pointer;font-family:inherit}
 
+/* ---- INTRO SCREEN ---- */
 #intro{
  position:fixed;inset:0;z-index:50;
  display:flex;align-items:center;justify-content:center;
  background:
- linear-gradient(90deg,#020906ef,#07140ac9,#020906b5),
- radial-gradient(ellipse at 70% 50%,#315b3a,#07110d);
-}
-#intro:before{
- content:"";position:absolute;inset:0;
- background:
- radial-gradient(ellipse at 75% 75%,#9cae6422,transparent 50%),
- linear-gradient(0deg,#020805,transparent 65%);
- pointer-events:none;
+ radial-gradient(circle at 75% 30%, #2a543466, transparent 50%),
+ linear-gradient(135deg, #020805 0%, #091a12 55%, #030a07 100%);
 }
 .menu{
  position:relative;z-index:2;
- width:min(90%,500px);padding:38px;
- border:1px solid #9fcf7c66;
- background:#06130edb;
- backdrop-filter:blur(18px);
- box-shadow:0 0 60px #000b;
+ width:min(92%,480px);padding:42px 36px;
+ border:1px solid #9be86e55;
+ border-radius:14px;
+ background:rgba(6,18,12,0.82);
+ backdrop-filter:blur(20px);
+ box-shadow:0 20px 70px rgba(0,0,0,0.85), inset 0 0 30px rgba(155,232,110,0.06);
  text-align:center;
- animation:appear 1s ease;
+ animation:appear .8s cubic-bezier(.16,1,.3,1);
 }
 @keyframes appear{
- from{opacity:0;transform:translateY(30px)}
- to{opacity:1;transform:translateY(0)}
+ from{opacity:0;transform:translateY(28px) scale(.97)}
+ to{opacity:1;transform:translateY(0) scale(1)}
 }
 .logo{
- font-size:clamp(34px,8vw,58px);
- font-weight:1000;letter-spacing:4px;
- color:#b7f28c;
- text-shadow:0 0 25px #75d65a77;
+ font-size:clamp(34px,8vw,54px);
+ font-weight:900;letter-spacing:4px;
+ color:#b8ff85;
+ text-shadow:0 0 28px rgba(130,235,85,0.55);
 }
 .subtitle{
- letter-spacing:5px;color:#d2d8b2;
- font-size:11px;margin-top:10px;
+ letter-spacing:6px;color:#b8d4a3;
+ font-size:11px;margin-top:8px;font-weight:600;
 }
 .line{
- height:1px;background:linear-gradient(90deg,transparent,#a5db76,transparent);
- margin:25px 0;
+ height:1px;background:linear-gradient(90deg,transparent,#9be86e88,transparent);
+ margin:24px 0;
 }
-.menu p{color:#b7c3b2;font-size:13px;line-height:1.8}
+.menu p{color:#b9cab5;font-size:13.5px;line-height:1.75;margin:0}
 .mainbtn{
- width:100%;padding:17px;margin-top:15px;
- color:#101d10;background:#a9e67a;
- border:0;font-weight:900;letter-spacing:3px;
- font-size:14px;transition:.25s;
+ width:100%;padding:16px;margin-top:18px;
+ color:#071408;background:linear-gradient(90deg,#9be86e,#c7ff99);
+ border:0;border-radius:8px;font-weight:800;letter-spacing:3px;
+ font-size:14px;transition:all .2s ease;
+ box-shadow:0 4px 20px rgba(155,232,110,0.28);
 }
 .mainbtn:hover{
- background:#e0ffc1;
- box-shadow:0 0 30px #a9e67a77;
- transform:scale(1.02);
+ transform:translateY(-2px) scale(1.015);
+ box-shadow:0 8px 30px rgba(155,232,110,0.5);
 }
 .secondary{
- background:transparent;color:#d5e5d0;
- border:1px solid #8ba779;padding:12px 20px;
- margin-top:12px;
+ background:rgba(255,255,255,0.04);color:#d5e5d0;
+ border:1px solid #7ea86c88;border-radius:8px;
+ padding:11px 20px;margin-top:12px;font-size:12px;letter-spacing:1.5px;
+ transition:.2s;
 }
+.secondary:hover{background:rgba(155,232,110,0.12)}
+
+/* ---- LOADING ---- */
 #loading{
  display:none;position:fixed;inset:0;z-index:60;
- background:#06100c;align-items:center;
- justify-content:center;text-align:center;
+ background:#040a07;align-items:center;
+ justify-content:center;text-align:center;flex-direction:column;
 }
 .loader{
- width:55px;height:55px;border-radius:50%;
- border:3px solid #334936;border-top-color:#a9e67a;
- animation:spin 1s linear infinite;margin:25px auto;
+ width:56px;height:56px;border-radius:50%;
+ border:3px solid #223827;border-top-color:#a9f07a;
+ animation:spin .85s linear infinite;margin:22px auto;
 }
 @keyframes spin{to{transform:rotate(360deg)}}
 
+/* ---- DAMAGE FLASH ---- */
+#dmgFlash{
+ position:fixed;inset:0;z-index:15;pointer-events:none;
+ background:radial-gradient(circle,transparent 40%, rgba(220,30,30,0.65) 100%);
+ opacity:0;transition:opacity .15s ease;
+}
+
+/* ---- HUD ---- */
 #hud{
  display:none;position:fixed;inset:0;
  pointer-events:none;z-index:10;
 }
 .panel{
- background:#07140dba;
- border:1px solid #8cbd6655;
- backdrop-filter:blur(8px);
- padding:12px 16px;border-radius:5px;
+ background:rgba(6,16,11,0.68);
+ border:1px solid rgba(155,232,110,0.28);
+ backdrop-filter:blur(10px);
+ padding:10px 14px;border-radius:10px;
 }
 #top{
- position:absolute;top:15px;left:15px;
+ position:absolute;top:14px;left:14px;min-width:210px;
 }
-#top strong{color:#b4ed83;letter-spacing:2px}
-#top small{display:block;margin-top:6px;color:#d2d8ca}
+#top strong{color:#b8ff85;letter-spacing:1.8px;font-size:13px;display:block;margin-bottom:8px}
+.barWrap{
+ width:100%;height:8px;background:rgba(255,255,255,0.12);
+ border-radius:99px;overflow:hidden;margin-bottom:6px;
+}
+.barFill{height:100%;border-radius:99px;transition:width .15s ease}
+#hpBar{background:linear-gradient(90deg,#ff4d4d,#ff8052);width:100%}
+#stBar{background:linear-gradient(90deg,#4dd0ff,#7ef0a6);width:100%}
+.barLabel{
+ display:flex;justify-content:space-between;font-size:10px;
+ color:#cde0c8;margin-bottom:2px;letter-spacing:1px;
+}
+
 #stats{
- position:absolute;top:15px;right:15px;
- text-align:right;font-size:12px;line-height:1.9;
+ position:absolute;top:14px;right:14px;
+ text-align:right;font-size:11.5px;line-height:1.75;color:#dcead7;
+}
+#radar{
+ position:absolute;top:14px;left:50%;transform:translateX(-50%);
+ width:104px;height:104px;border-radius:50%;
+ background:rgba(4,14,9,0.72);
+ border:1px solid rgba(155,232,110,0.45);
+ box-shadow:0 0 18px rgba(0,0,0,0.6);
 }
 #cross{
  position:absolute;top:50%;left:50%;
  transform:translate(-50%,-50%);
- color:#ffffff99;font-size:20px;
+ width:6px;height:6px;border-radius:50%;
+ background:rgba(255,255,255,0.65);
+ box-shadow:0 0 6px rgba(0,0,0,0.8);
+}
+#alertBanner{
+ position:absolute;top:130px;left:50%;transform:translateX(-50%);
+ color:#ff7b7b;font-weight:800;font-size:12px;letter-spacing:2.5px;
+ text-shadow:0 0 12px rgba(255,60,60,0.7);
+ opacity:0;transition:opacity .25s;
 }
 #bottom{
- position:absolute;bottom:18px;left:50%;
+ position:absolute;bottom:14px;left:50%;
  transform:translateX(-50%);
- font-size:11px;color:#d6e3d0;
+ font-size:11px;color:#d6e3d0;letter-spacing:.8px;
  white-space:nowrap;
+ background:rgba(6,16,11,0.55);padding:6px 14px;border-radius:20px;
+ border:1px solid rgba(155,232,110,0.18);
 }
 #pause{
- position:absolute;top:110px;right:15px;
- pointer-events:auto;
- background:#102319dd;color:white;
- border:1px solid #91bc72;padding:10px 17px;
+ position:absolute;top:105px;right:14px;
+ pointer-events:auto;border-radius:8px;
+ background:rgba(10,28,19,0.82);color:#e6f5e2;
+ border:1px solid rgba(155,232,110,0.5);padding:8px 14px;
+ font-size:12px;letter-spacing:1px;
 }
+
+/* ---- MOBILE TOUCH ---- */
 #touch{
- display:none;position:absolute;bottom:35px;
- left:15px;pointer-events:auto;
- grid-template-columns:55px 55px 55px;gap:5px;
+ display:none;position:absolute;bottom:24px;
+ left:18px;pointer-events:auto;
+ grid-template-columns:54px 54px 54px;gap:6px;
 }
 #touch button,#cameraTouch button{
- width:55px;height:55px;
- background:#10251bc9;color:white;
- border:1px solid #a7d47e;
- border-radius:12px;font-size:22px;
- touch-action:none;
+ width:54px;height:54px;
+ background:rgba(10,28,19,0.72);color:#e8f5e9;
+ border:1px solid rgba(155,232,110,0.55);
+ border-radius:14px;font-size:20px;
+ touch-action:none;backdrop-filter:blur(6px);
+}
+#touch button:active,#cameraTouch button:active{
+ background:rgba(155,232,110,0.35);
 }
 #cameraTouch{
- display:none;position:absolute;right:15px;
- bottom:35px;gap:8px;pointer-events:auto;
+ display:none;position:absolute;right:18px;
+ bottom:24px;gap:8px;pointer-events:auto;
 }
-#cameraTouch button{font-size:18px}
-#pauseScreen{
+
+/* ---- PAUSE & GAMEOVER ---- */
+#pauseScreen,#gameOver{
  display:none;position:fixed;inset:0;z-index:30;
- background:#020805c9;align-items:center;
- justify-content:center;text-align:center;
+ background:rgba(2,8,5,0.82);backdrop-filter:blur(8px);
+ align-items:center;justify-content:center;text-align:center;
 }
 .pausebox{
- padding:35px;background:#102018;
- border:1px solid #9acb79;width:min(90%,400px);
+ padding:36px 32px;background:#0b1a13;border-radius:14px;
+ border:1px solid #9be86e66;width:min(90%,390px);
+ box-shadow:0 20px 60px rgba(0,0,0,0.85);
 }
+
 @media(pointer:coarse){
  #touch,#cameraTouch{display:grid}
- #bottom{bottom:110px}
+ #cameraTouch{grid-template-columns:54px 54px}
+ #bottom{display:none}
+ #radar{top:125px;left:14px;transform:none;width:82px;height:82px}
 }
 </style>
 </head>
@@ -164,44 +209,55 @@ button{cursor:pointer;font-family:inherit}
   <div class="line"></div>
   <p>
    AN UNKNOWN ISLAND.<br>
-   AN ANCIENT WORLD.<br>
-   SURVIVE THE DINOSAURS.
+   ANCIENT PREDATORS ROAM.<br>
+   SURVIVE AS LONG AS YOU CAN.
   </p>
   <button class="mainbtn" id="start">ENTER THE ISLAND</button>
-  <button class="secondary" id="settings">GAME INFORMATION</button>
-  <p id="info" style="display:none">
-   Explore the island, discover dinosaurs and survive
-   in a prehistoric world.
+  <button class="secondary" id="settings">CONTROLS & INFO</button>
+  <p id="info" style="display:none;margin-top:14px;font-size:12px;color:#9fc298">
+   <b>PC:</b> WASD Move • SHIFT Sprint • SPACE Jump • Click to Lock Mouse<br>
+   <b>Mobile:</b> D-Pad Move • Drag Screen to Look Around<br>
+   Watch the <b>Radar</b> — red dots are hunting dinosaurs!
   </p>
   <div class="line"></div>
-  <small style="color:#879c82;letter-spacing:2px">
+  <small style="color:#7d9b77;letter-spacing:2px;font-size:10px">
    GREEKZWORLD STUDIOS • 2026
   </small>
  </div>
 </div>
 
 <div id="loading">
- <div>
-  <div class="logo">GREEKZWORLD</div>
-  <div class="loader"></div>
-  <p>GENERATING PREHISTORIC WORLD...</p>
-  <small style="color:#91b78b">PLEASE WAIT</small>
- </div>
+ <div class="logo">GREEKZWORLD</div>
+ <div class="loader"></div>
+ <p style="letter-spacing:2px;font-size:13px">GENERATING PREHISTORIC ISLAND...</p>
+ <small style="color:#8ab883">LOADING SHADERS & TEXTURES</small>
 </div>
+
+<div id="dmgFlash"></div>
 
 <div id="hud">
  <div id="top" class="panel">
   <strong>🦖 GREEKZWORLD</strong>
-  <small>PREHISTORIC ISLAND</small>
+  <div class="barLabel"><span>HEALTH</span><span id="hpText">100</span></div>
+  <div class="barWrap"><div class="barFill" id="hpBar"></div></div>
+  <div class="barLabel"><span>STAMINA</span><span id="stText">100</span></div>
+  <div class="barWrap"><div class="barFill" id="stBar"></div></div>
  </div>
+
+ <canvas id="radar" width="120" height="120"></canvas>
+ <div id="alertBanner">⚠ PREDATOR NEARBY</div>
+
  <div id="stats" class="panel">
   <div id="fps">FPS: --</div>
-  <div id="location">LOCATION: ISLAND</div>
+  <div id="survived">SURVIVED: 0s</div>
   <div id="day">TIME: DAY</div>
+  <div id="location">0 , 0</div>
  </div>
- <div id="cross">+</div>
+
+ <div id="cross"></div>
  <button id="pause">Ⅱ PAUSE</button>
- <div id="bottom">WASD MOVE • SHIFT SPRINT • SPACE JUMP • MOUSE LOOK</div>
+ <div id="bottom">WASD MOVE • SHIFT SPRINT • SPACE JUMP • CLICK SCREEN TO LOOK</div>
+
  <div id="touch">
   <span></span><button data-key="w">▲</button><span></span>
   <button data-key="a">◀</button>
@@ -211,17 +267,26 @@ button{cursor:pointer;font-family:inherit}
   <button data-key="space">⬆</button>
  </div>
  <div id="cameraTouch">
-  <button data-key="q">↶</button>
-  <button data-key="e">↷</button>
+  <button data-key="shift">⚡</button>
+  <button data-key="space">⬆</button>
  </div>
 </div>
 
 <div id="pauseScreen">
  <div class="pausebox">
-  <h1 style="color:#b5e78d">PAUSED</h1>
-  <p>Take a break, survivor.</p>
+  <h1 style="color:#b8ff85;margin-top:0;letter-spacing:3px">PAUSED</h1>
+  <p style="color:#b7c9b3;font-size:13px">Take a breath, survivor.</p>
   <button class="mainbtn" id="resume">RESUME GAME</button>
-  <button class="secondary" id="home">MAIN MENU</button>
+  <button class="secondary" id="home" style="width:100%">MAIN MENU</button>
+ </div>
+</div>
+
+<div id="gameOver">
+ <div class="pausebox">
+  <h1 style="color:#ff5e5e;margin-top:0;letter-spacing:3px">YOU DIED</h1>
+  <p id="finalTime" style="color:#d6e3d0;font-size:14px">You survived 0 seconds.</p>
+  <button class="mainbtn" id="retry">PLAY AGAIN</button>
+  <button class="secondary" id="home2" style="width:100%">MAIN MENU</button>
  </div>
 </div>
 
@@ -231,23 +296,69 @@ button{cursor:pointer;font-family:inherit}
 "use strict";
 
 const $=id=>document.getElementById(id);
-let scene,camera,renderer;
-let player,dino,clock;
-let started=false,paused=false;
-let yaw=0,pitch=.17;
+let scene,camera,renderer,sunLight,hemiLight,clock;
+let player,playerRig,water,fireflies;
+const dinos=[];
+const clouds=[];
+const treeObstacles=[];
+
+let started=false,paused=false,dead=false;
+let yaw=0,pitch=.18;
 let velocityY=0,grounded=true;
-let elapsed=0,frames=0,fpsTime=0;
+let elapsed=0,surviveTime=0,frames=0,fpsTime=0;
+let health=100,stamina=100,shake=0,roarCooldown=0,stepTimer=0;
 const keys={};
-const obstacles=[];
-const WORLD=240;
+const WORLD=260;
+
+// ---- SIMPLE WEB AUDIO SFX ----
+let audioCtx;
+function initAudio(){
+ if(!audioCtx){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(AC)audioCtx=new AC();
+ }
+ if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();
+}
+function playTone(freq,endFreq,dur,type="sine",vol=.08){
+ if(!audioCtx)return;
+ const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+ o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);
+ o.frequency.exponentialRampToValueAtTime(Math.max(20,endFreq),audioCtx.currentTime+dur);
+ g.gain.setValueAtTime(vol,audioCtx.currentTime);
+ g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);
+ o.connect(g);g.connect(audioCtx.destination);
+ o.start();o.stop(audioCtx.currentTime+dur);
+}
+const sfx={
+ step:()=>playTone(95,45,.07,"triangle",.04),
+ jump:()=>playTone(180,360,.16,"sine",.06),
+ hit:()=>playTone(140,40,.25,"sawtooth",.14),
+ roar:()=>{playTone(110,55,.55,"sawtooth",.09);playTone(75,38,.6,"square",.05);}
+};
+
+// ---- PROCEDURAL TEXTURES ----
+function makeNoiseTex(base,accent,size=128,count=900){
+ const c=document.createElement("canvas");
+ c.width=c.height=size;
+ const ctx=c.getContext("2d");
+ ctx.fillStyle=base;ctx.fillRect(0,0,size,size);
+ for(let i=0;i<count;i++){
+  ctx.fillStyle=accent;
+  ctx.globalAlpha=Math.random()*.28;
+  const s=1+Math.random()*3.5;
+  ctx.fillRect(Math.random()*size,Math.random()*size,s,s);
+ }
+ const tex=new THREE.CanvasTexture(c);
+ tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+ tex.repeat.set(16,16);
+ return tex;
+}
 
 if(!window.THREE){
  $("loading").style.display="flex";
- $("loading").innerHTML="<p>Internet required to load 3D engine.</p>";
+ $("loading").innerHTML="<p>Internet required to load Three.js 3D engine.</p>";
  return;
 }
-
-// ---------- START SCREEN ----------
 
 $("settings").onclick=()=>{
  const el=$("info");
@@ -255,350 +366,335 @@ $("settings").onclick=()=>{
 };
 
 $("start").onclick=()=>{
+ initAudio();
  $("intro").style.display="none";
  $("loading").style.display="flex";
- setTimeout(init,100);
+ setTimeout(init,80);
 };
 
-// ---------- TERRAIN ----------
-
+// ---- TERRAIN HEIGHT ----
 function heightAt(x,z){
- return Math.sin(x*.035)*2.2+
-        Math.cos(z*.045)*1.8+
-        Math.sin((x+z)*.022)*2+
-        Math.cos(x*.018)*Math.sin(z*.027)*2;
+ const dist=Math.hypot(x,z);
+ const islandMask=THREE.MathUtils.clamp(1-(dist-85)/45,0,1);
+ const hills=
+  Math.sin(x*.032)*2.6+
+  Math.cos(z*.041)*2.1+
+  Math.sin((x+z)*.021)*2.4+
+  Math.cos(x*.016)*Math.sin(z*.024)*2.2;
+ return (hills+1.8)*islandMask - (1-islandMask)*3.2;
 }
 
 function createTerrain(){
- const geo=new THREE.PlaneGeometry(WORLD,WORLD,100,100);
+ const geo=new THREE.PlaneGeometry(WORLD,WORLD,110,110);
  geo.rotateX(-Math.PI/2);
  const pos=geo.attributes.position;
  const colors=[];
- const low=new THREE.Color(0x395d30);
- const high=new THREE.Color(0x79904c);
- const sand=new THREE.Color(0xb8a77a);
+ const deep=new THREE.Color(0x284522);
+ const grass=new THREE.Color(0x5b823c);
+ const sand=new THREE.Color(0xc2ad79);
+ const rock=new THREE.Color(0x6e7365);
 
  for(let i=0;i<pos.count;i++){
   const x=pos.getX(i),z=pos.getZ(i);
   const h=heightAt(x,z);
   pos.setY(i,h);
-  let c=low.clone().lerp(high,THREE.MathUtils.clamp((h+2)/7,0,1));
-  if(Math.hypot(x,z)>100)c.lerp(sand,.4);
+  let c;
+  if(h<-1.1)c=sand.clone();
+  else if(h>4.8)c=rock.clone();
+  else c=deep.clone().lerp(grass,THREE.MathUtils.clamp((h+1)/5.5,0,1));
   colors.push(c.r,c.g,c.b);
  }
  geo.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
  geo.computeVertexNormals();
 
+ const groundTex=makeNoiseTex("#ffffff","#2f4a24",128,1200);
  const mat=new THREE.MeshStandardMaterial({
-  vertexColors:true,roughness:1
+  vertexColors:true,map:groundTex,roughness:.96,metalness:.02
  });
  const ground=new THREE.Mesh(geo,mat);
  ground.receiveShadow=true;
  scene.add(ground);
 }
 
-// ---------- WATER ----------
-
-let water;
 function createWater(){
- const geo=new THREE.PlaneGeometry(800,800);
+ const geo=new THREE.PlaneGeometry(900,900,24,24);
  geo.rotateX(-Math.PI/2);
  const mat=new THREE.MeshStandardMaterial({
-  color:0x277c91,roughness:.27,
-  metalness:.18,transparent:true,opacity:.91
+  color:0x1b7a8c,roughness:.18,metalness:.42,
+  transparent:true,opacity:.86
  });
  water=new THREE.Mesh(geo,mat);
- water.position.y=-2.4;
+ water.position.y=-1.6;
+ water.receiveShadow=true;
  scene.add(water);
 }
 
-// ---------- INSTANCED FOREST ----------
-
 function createForest(){
- const count=420;
- const trunkGeo=new THREE.CylinderGeometry(.25,.4,4,7);
- const crownGeo=new THREE.ConeGeometry(2.2,5,7);
+ const count=360;
+ const barkTex=makeNoiseTex("#5a3c28","#2c1b10",64,300);
+ const trunkGeo=new THREE.CylinderGeometry(.22,.42,4.4,7);
+ const crownGeo1=new THREE.ConeGeometry(2.3,4.2,7);
+ const crownGeo2=new THREE.ConeGeometry(1.7,3.4,7);
 
- const trunkMat=new THREE.MeshStandardMaterial({
-  color:0x63412a,roughness:1
- });
- const crownMat=new THREE.MeshStandardMaterial({
-  color:0x286339,roughness:1
- });
+ const trunkMat=new THREE.MeshStandardMaterial({map:barkTex,roughness:1});
+ const crownMat=new THREE.MeshStandardMaterial({color:0x235c33,roughness:.9});
+
  const trunks=new THREE.InstancedMesh(trunkGeo,trunkMat,count);
- const crowns=new THREE.InstancedMesh(crownGeo,crownMat,count);
- const dummy=new THREE.Object3D();
+ const c1=new THREE.InstancedMesh(crownGeo1,crownMat,count);
+ const c2=new THREE.InstancedMesh(crownGeo2,crownMat,count);
+ const d=new THREE.Object3D();
 
- for(let i=0;i<count;i++){
-  const x=(Math.random()-.5)*210;
-  const z=(Math.random()-.5)*210;
+ let placed=0,tries=0;
+ while(placed<count&&tries<1200){
+  tries++;
+  const x=(Math.random()-.5)*190;
+  const z=(Math.random()-.5)*190;
   const y=heightAt(x,z);
-  const s=.75+Math.random()*.8;
-  dummy.position.set(x,y+2*s,z);
-  dummy.rotation.y=Math.random()*6;
-  dummy.scale.set(s,s,s);
-  dummy.updateMatrix();
-  trunks.setMatrixAt(i,dummy.matrix);
+  if(y<-.8||Math.hypot(x,z)<8)continue;
+  const s=.8+Math.random()*.85;
+  d.position.set(x,y+2.1*s,z);
+  d.rotation.set(0,Math.random()*6,0);
+  d.scale.set(s,s,s);
+  d.updateMatrix();
+  trunks.setMatrixAt(placed,d.matrix);
 
-  dummy.position.y=y+5*s;
-  dummy.updateMatrix();
-  crowns.setMatrixAt(i,dummy.matrix);
+  d.position.y=y+4.6*s;
+  d.updateMatrix();
+  c1.setMatrixAt(placed,d.matrix);
+
+  d.position.y=y+6.6*s;
+  d.updateMatrix();
+  c2.setMatrixAt(placed,d.matrix);
+
+  treeObstacles.push({x,z,r:.55*s});
+  placed++;
  }
- trunks.castShadow=true;
- crowns.castShadow=true;
- scene.add(trunks,crowns);
+ trunks.count=c1.count=c2.count=placed;
+ trunks.castShadow=c1.castShadow=c2.castShadow=true;
+ c1.receiveShadow=c2.receiveShadow=true;
+ scene.add(trunks,c1,c2);
 }
 
-// ---------- ROCKS ----------
-
-function createRocks(){
- const geo=new THREE.DodecahedronGeometry(1,1);
- const mat=new THREE.MeshStandardMaterial({
-  color:0x777d70,roughness:1
- });
- const rocks=new THREE.InstancedMesh(geo,mat,160);
- const dummy=new THREE.Object3D();
-
- for(let i=0;i<160;i++){
+function createRocksAndGrass(){
+ const rGeo=new THREE.DodecahedronGeometry(1,1);
+ const rMat=new THREE.MeshStandardMaterial({color:0x6d746a,roughness:.95});
+ const rocks=new THREE.InstancedMesh(rGeo,rMat,130);
+ const d=new THREE.Object3D();
+ for(let i=0;i<130;i++){
   const a=Math.random()*Math.PI*2;
-  const r=12+Math.random()*100;
+  const r=10+Math.random()*92;
   const x=Math.cos(a)*r,z=Math.sin(a)*r;
-  const s=.5+Math.random()*2.5;
-  const y=heightAt(x,z);
-  dummy.position.set(x,y+s*.4,z);
-  dummy.rotation.set(Math.random(),Math.random(),Math.random());
-  dummy.scale.set(s,s*.7,s);
-  dummy.updateMatrix();
-  rocks.setMatrixAt(i,dummy.matrix);
+  const s=.5+Math.random()*2.1;
+  d.position.set(x,heightAt(x,z)+s*.3,z);
+  d.rotation.set(Math.random(),Math.random(),Math.random());
+  d.scale.set(s,s*.68,s);
+  d.updateMatrix();
+  rocks.setMatrixAt(i,d.matrix);
  }
+ rocks.castShadow=true;rocks.receiveShadow=true;
  scene.add(rocks);
- rocks.castShadow=true;
-}
 
-// ---------- MOUNTAINS ----------
+ // Dense grass blades
+ const gMat=new THREE.MeshStandardMaterial({color:0x4e8c3a,roughness:.9});
+ const grass=new THREE.InstancedMesh(new THREE.ConeGeometry(.18,1.1,4),gMat,650);
+ let placed=0;
+ for(let i=0;i<900&&placed<650;i++){
+  const x=(Math.random()-.5)*190,z=(Math.random()-.5)*190;
+  const y=heightAt(x,z);
+  if(y<-.8)continue;
+  d.position.set(x,y+.45,z);
+  d.rotation.set(0,Math.random()*6,(Math.random()-.5)*.35);
+  const s=.6+Math.random()*1.1;
+  d.scale.set(s,s,s);
+  d.updateMatrix();
+  grass.setMatrixAt(placed++,d.matrix);
+ }
+ grass.count=placed;
+ scene.add(grass);
+}
 
 function createMountains(){
- for(let i=0;i<22;i++){
-  const a=i/22*Math.PI*2;
-  const r=155+Math.random()*20;
-  const s=15+Math.random()*22;
+ for(let i=0;i<24;i++){
+  const a=i/24*Math.PI*2;
+  const r=165+Math.random()*25;
+  const s=18+Math.random()*26;
   const m=new THREE.Mesh(
-   new THREE.ConeGeometry(s,s*2.2,8),
-   new THREE.MeshStandardMaterial({
-    color:i%2?0x536d57:0x697a69,
-    roughness:1
-   })
+   new THREE.ConeGeometry(s,s*2.4,7),
+   new THREE.MeshStandardMaterial({color:i%2?0x455c4a:0x596b5c,roughness:1})
   );
-  m.position.set(Math.cos(a)*r,s*1.05-1,Math.sin(a)*r);
-  m.castShadow=true;
+  m.position.set(Math.cos(a)*r,s*1.0-3,Math.sin(a)*r);
   scene.add(m);
  }
 }
 
-// ---------- CLOUDS ----------
-
-const clouds=[];
 function createClouds(){
- const mat=new THREE.MeshBasicMaterial({color:0xe8f0e8});
- for(let i=0;i<12;i++){
-  const group=new THREE.Group();
+ const mat=new THREE.MeshStandardMaterial({color:0xf2f7f2,roughness:1,metalness:0});
+ for(let i=0;i<14;i++){
+  const g=new THREE.Group();
   for(let j=0;j<4;j++){
-   const puff=new THREE.Mesh(
-    new THREE.SphereGeometry(3+Math.random()*2,9,7),mat
-   );
-   puff.position.set(j*3,Math.random()*1.5,0);
-   puff.scale.y=.6;
-   group.add(puff);
+   const p=new THREE.Mesh(new THREE.SphereGeometry(3+Math.random()*2.2,8,6),mat);
+   p.position.set(j*3.2,Math.random()*1.4,(Math.random()-.5)*2);
+   p.scale.y=.52;
+   g.add(p);
   }
-  group.position.set((Math.random()-.5)*350,
-   38+Math.random()*20,(Math.random()-.5)*300);
-  scene.add(group);
-  clouds.push(group);
+  g.position.set((Math.random()-.5)*360,42+Math.random()*18,(Math.random()-.5)*320);
+  scene.add(g);clouds.push(g);
  }
 }
 
-// ---------- PLAYER ----------
+function createParticles(){
+ const pos=[];
+ for(let i=0;i<220;i++){
+  pos.push((Math.random()-.5)*180,1+Math.random()*18,(Math.random()-.5)*180);
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+ fireflies=new THREE.Points(geo,new THREE.PointsMaterial({
+  color:0xd8ff96,size:.28,transparent:true,opacity:.7
+ }));
+ scene.add(fireflies);
+}
 
-const playerParts=[];
-
+// ---- PLAYER RIG ----
 function createPlayer(){
  player=new THREE.Group();
+ const shirt=new THREE.MeshStandardMaterial({color:0x2b598a,roughness:.7});
+ const skin=new THREE.MeshStandardMaterial({color:0xd2a07a,roughness:.75});
+ const pants=new THREE.MeshStandardMaterial({color:0x23292e,roughness:.85});
+ const pack=new THREE.MeshStandardMaterial({color:0x52452f,roughness:.9});
 
- const shirt=new THREE.MeshStandardMaterial({color:0x344f86});
- const skin=new THREE.MeshStandardMaterial({color:0xc99a74});
- const pants=new THREE.MeshStandardMaterial({color:0x252c31});
- const boots=new THREE.MeshStandardMaterial({color:0x34271d});
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.72,5,10),shirt);
+ torso.position.y=1.22;torso.castShadow=true;player.add(torso);
 
- function add(geo,mat,x,y,z){
+ const backpack=new THREE.Mesh(new THREE.BoxGeometry(.48,.58,.28),pack);
+ backpack.position.set(0,1.28,.34);backpack.castShadow=true;player.add(backpack);
+
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.3,12,10),skin);
+ head.position.y=2.05;head.castShadow=true;player.add(head);
+
+ const mkLimb=(geo,mat,x,y)=>{
+  const pivot=new THREE.Group();
+  pivot.position.set(x,y,0);
   const m=new THREE.Mesh(geo,mat);
-  m.position.set(x,y,z);
-  m.castShadow=true;
-  player.add(m);
-  playerParts.push(m);
-  return m;
- }
+  m.position.y=-.34;m.castShadow=true;
+  pivot.add(m);player.add(pivot);
+  return pivot;
+ };
 
- add(new THREE.CapsuleGeometry(.43,.85,5,9),shirt,0,1.25,0);
- add(new THREE.SphereGeometry(.33,12,10),skin,0,2.12,0);
+ playerRig={
+  lLeg:mkLimb(new THREE.CylinderGeometry(.13,.15,.72,8),pants,-.18,.78),
+  rLeg:mkLimb(new THREE.CylinderGeometry(.13,.15,.72,8),pants,.18,.78),
+  lArm:mkLimb(new THREE.CylinderGeometry(.1,.11,.66,8),shirt,-.5,1.58),
+  rArm:mkLimb(new THREE.CylinderGeometry(.1,.11,.66,8),shirt,.5,1.58),
+  torso,head
+ };
 
- for(const x of [-.2,.2]){
-  const leg=add(new THREE.CylinderGeometry(.15,.18,.75,9),
-   pants,x,.53,0);
-  const boot=add(new THREE.BoxGeometry(.34,.2,.45),
-   boots,x,.12,-.08);
-  playerParts.push(leg,boot);
- }
  player.position.set(0,heightAt(0,0),0);
  scene.add(player);
 }
 
-// ---------- DINOSAUR ----------
+// ---- DINOSAUR FACTORY ----
+function spawnDino(x,z,scale=1,colorHex=0x4f7836,speedBase=4.2){
+ const g=new THREE.Group();
+ const skinTex=makeNoiseTex("#ffffff","#1f2e17",64,350);
+ const skin=new THREE.MeshStandardMaterial({color:colorHex,map:skinTex,roughness:.78});
+ const belly=new THREE.MeshStandardMaterial({color:0xb8a679,roughness:.9});
+ const eye=new THREE.MeshBasicMaterial({color:0xffb833});
 
-let dinoLegs=[];
-function createDinosaur(){
- dino=new THREE.Group();
-
- const green=new THREE.MeshStandardMaterial({
-  color:0x638b42,roughness:.85
- });
- const belly=new THREE.MeshStandardMaterial({
-  color:0xb2a176,roughness:1
- });
- const eye=new THREE.MeshBasicMaterial({color:0xffc64d});
-
- function part(geo,mat,x,y,z,sx=1,sy=1,sz=1){
+ const add=(geo,mat,px,py,pz,sx=1,sy=1,sz=1)=>{
   const m=new THREE.Mesh(geo,mat);
-  m.position.set(x,y,z);
-  m.scale.set(sx,sy,sz);
-  m.castShadow=true;
-  dino.add(m);
-  return m;
+  m.position.set(px,py,pz);m.scale.set(sx,sy,sz);
+  m.castShadow=true;g.add(m);return m;
+ };
+
+ add(new THREE.SphereGeometry(1,14,10),skin,0,1.65,0,1.1,.78,1.6);
+ add(new THREE.SphereGeometry(.75,12,8),belly,0,1.28,-.05,.96,.42,1.25);
+
+ const neck=add(new THREE.CylinderGeometry(.32,.52,1.6,9),skin,0,2.3,-1.25);
+ neck.rotation.x=-.6;
+
+ const head=new THREE.Group();
+ head.position.set(0,2.85,-2.05);
+ const skull=new THREE.Mesh(new THREE.BoxGeometry(.78,.58,1.1),skin);
+ skull.castShadow=true;head.add(skull);
+ const jaw=new THREE.Mesh(new THREE.BoxGeometry(.68,.22,.98),skin);
+ jaw.position.set(0,-.32,-.08);jaw.castShadow=true;head.add(jaw);
+ for(const ex of [-.4,.4]){
+  const e=new THREE.Mesh(new THREE.SphereGeometry(.09,8,8),eye);
+  e.position.set(ex,.12,-.36);head.add(e);
  }
+ g.add(head);
 
- part(new THREE.SphereGeometry(1,16,12),green,0,1.6,0,1.15,.8,1.55);
- part(new THREE.SphereGeometry(.75,12,10),belly,0,1.25,-.1,1,.45,1.25);
+ const tailPivot=new THREE.Group();
+ tailPivot.position.set(0,1.6,1.35);
+ const tail=new THREE.Mesh(new THREE.ConeGeometry(.5,3.6,9),skin);
+ tail.rotation.x=Math.PI/2;tail.position.z=1.55;tail.castShadow=true;
+ tailPivot.add(tail);g.add(tailPivot);
 
- const neck=part(new THREE.CylinderGeometry(.35,.55,1.7,10),
-  green,0,2.25,-1.2);
- neck.rotation.x=-.55;
+ const mkLeg=lx=>{
+  const p=new THREE.Group();p.position.set(lx,1.05,.25);
+  const leg=new THREE.Mesh(new THREE.CylinderGeometry(.22,.32,1.05,8),skin);
+  leg.position.y=-.5;leg.castShadow=true;p.add(leg);
+  const foot=new THREE.Mesh(new THREE.BoxGeometry(.55,.22,.68),skin);
+  foot.position.set(0,-.96,-.12);foot.castShadow=true;p.add(foot);
+  g.add(p);return p;
+ };
 
- part(new THREE.SphereGeometry(.62,16,12),green,0,2.8,-2);
- part(new THREE.BoxGeometry(.85,.32,1),green,0,2.48,-2.55);
+ const lLeg=mkLeg(-.62),rLeg=mkLeg(.62);
+ g.scale.setScalar(scale);
+ g.position.set(x,heightAt(x,z),z);
+ scene.add(g);
 
- for(const x of [-.43,.43]){
-  part(new THREE.SphereGeometry(.11,8,8),eye,x,2.95,-2.35);
- }
- const tail=part(new THREE.ConeGeometry(.55,3.4,10),
-  green,0,1.55,2.2);
- tail.rotation.x=Math.PI/2;
-
- for(const x of [-.65,.65]){
-  const leg=part(new THREE.CylinderGeometry(.22,.32,1.05,8),
-   green,x,.55,.45);
-  dinoLegs.push(leg);
-  part(new THREE.BoxGeometry(.55,.2,.6),green,x,.12,-.02);
- }
- dino.position.set(16,heightAt(16,-20),-20);
- scene.add(dino);
-}
-
-// ---------- DECORATIONS ----------
-
-function createPlants(){
- const mat=new THREE.MeshStandardMaterial({
-  color:0x558b42,roughness:1
+ dinos.push({
+  mesh:g,lLeg,rLeg,tailPivot,head,jaw,
+  speedBase,scale,phase:Math.random()*6,
+  wanderAngle:Math.random()*Math.PI*2,
+  attackCD:0
  });
- const plants=new THREE.InstancedMesh(
-  new THREE.ConeGeometry(.25,1.3,5),mat,500
- );
- const d=new THREE.Object3D();
- for(let i=0;i<500;i++){
-  const x=(Math.random()-.5)*220;
-  const z=(Math.random()-.5)*220;
-  d.position.set(x,heightAt(x,z)+.6,z);
-  d.rotation.z=(Math.random()-.5)*.5;
-  const s=.6+Math.random()*1.2;
-  d.scale.set(s,s,s);
-  d.updateMatrix();
-  plants.setMatrixAt(i,d.matrix);
- }
- scene.add(plants);
 }
 
-// ---------- PARTICLES ----------
-
-let fireflies;
-function createParticles(){
- const positions=[];
- for(let i=0;i<180;i++){
-  positions.push(
-   (Math.random()-.5)*180,
-   1+Math.random()*18,
-   (Math.random()-.5)*180
-  );
- }
- const geo=new THREE.BufferGeometry();
- geo.setAttribute("position",
-  new THREE.Float32BufferAttribute(positions,3));
- const mat=new THREE.PointsMaterial({
-  color:0xd4ff9c,size:.25,
-  transparent:true,opacity:.65
- });
- fireflies=new THREE.Points(geo,mat);
- scene.add(fireflies);
-}
-
-// ---------- INPUT ----------
-
+// ---- INPUT ----
 function setupInput(){
  addEventListener("keydown",e=>{
-  const k=e.key.toLowerCase();
-  keys[k]=true;
-  if(k===" "||k==="arrowup")e.preventDefault();
+  const k=e.key.toLowerCase();keys[k]=true;
+  if([" ","arrowup","arrowdown","arrowleft","arrowright"].includes(k))e.preventDefault();
+  if(k==="escape"&&started&&!dead)togglePause();
  });
  addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 
  document.querySelectorAll("[data-key]").forEach(btn=>{
   const k=btn.dataset.key;
   btn.addEventListener("pointerdown",e=>{
-   e.preventDefault();
-   keys[k]=true;
-   btn.setPointerCapture(e.pointerId);
+   e.preventDefault();initAudio();keys[k]=true;btn.setPointerCapture(e.pointerId);
   });
-  const release=()=>keys[k]=false;
-  btn.addEventListener("pointerup",release);
-  btn.addEventListener("pointercancel",release);
-  btn.addEventListener("lostpointercapture",release);
+  const rel=()=>keys[k]=false;
+  btn.addEventListener("pointerup",rel);
+  btn.addEventListener("pointercancel",rel);
+  btn.addEventListener("lostpointercapture",rel);
  });
 
  renderer.domElement.addEventListener("click",()=>{
-  if(started&&!paused&&matchMedia("(pointer:fine)").matches){
+  initAudio();
+  if(started&&!paused&&!dead&&matchMedia("(pointer:fine)").matches){
    renderer.domElement.requestPointerLock?.();
   }
  });
 
  document.addEventListener("mousemove",e=>{
   if(document.pointerLockElement===renderer.domElement){
-   yaw-=e.movementX*.0025;
-   pitch=THREE.MathUtils.clamp(
-    pitch-e.movementY*.0015,-.15,.8
-   );
+   yaw-=e.movementX*.0026;
+   pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0018,-.15,.75);
   }
  });
 
- // Mobile camera dragging
  let lastX=null,lastY=null;
  renderer.domElement.addEventListener("pointerdown",e=>{
-  if(e.pointerType==="touch"){
-   lastX=e.clientX;lastY=e.clientY;
-  }
+  if(e.pointerType==="touch"){lastX=e.clientX;lastY=e.clientY;}
  });
  renderer.domElement.addEventListener("pointermove",e=>{
   if(e.pointerType==="touch"&&lastX!==null){
-   yaw-=(e.clientX-lastX)*.007;
-   pitch=THREE.MathUtils.clamp(
-    pitch-(e.clientY-lastY)*.004,-.15,.8
-   );
+   yaw-=(e.clientX-lastX)*.0075;
+   pitch=THREE.MathUtils.clamp(pitch-(e.clientY-lastY)*.0045,-.15,.75);
    lastX=e.clientX;lastY=e.clientY;
   }
  });
@@ -607,234 +703,244 @@ function setupInput(){
  renderer.domElement.addEventListener("pointercancel",end);
 }
 
-// ---------- PHYSICS ----------
-
+// ---- PLAYER UPDATE ----
 function updatePlayer(dt){
- let forward=0,side=0;
- if(keys.w||keys.arrowup)forward++;
- if(keys.s||keys.arrowdown)forward--;
- if(keys.a||keys.arrowleft)side--;
- if(keys.d||keys.arrowright)side++;
+ let f=0,s=0;
+ if(keys.w||keys.arrowup)f++;
+ if(keys.s||keys.arrowdown)f--;
+ if(keys.a||keys.arrowleft)s--;
+ if(keys.d||keys.arrowright)s++;
 
- const moving=forward!==0||side!==0;
- const sprint=keys.shift;
- const speed=sprint?13:7;
+ const moving=f!==0||s!==0;
+ const wantSprint=keys.shift&&moving&&stamina>1;
+ if(wantSprint)stamina=Math.max(0,stamina-24*dt);
+ else stamina=Math.min(100,stamina+15*dt);
 
+ const speed=wantSprint?14.5:7.5;
  if(moving){
-  const dx=Math.sin(yaw)*forward+Math.cos(yaw)*side;
-  const dz=-Math.cos(yaw)*forward+Math.sin(yaw)*side;
+  const dx=Math.sin(yaw)*f+Math.cos(yaw)*s;
+  const dz=-Math.cos(yaw)*f+Math.sin(yaw)*s;
   const len=Math.hypot(dx,dz);
-  player.position.x+=dx/len*speed*dt;
-  player.position.z+=dz/len*speed*dt;
+  let nx=player.position.x+(dx/len)*speed*dt;
+  let nz=player.position.z+(dz/len)*speed*dt;
+
+  // Simple tree collision
+  for(const t of treeObstacles){
+   const d=Math.hypot(nx-t.x,nz-t.z);
+   if(d<t.r+.55){
+    const push=(t.r+.55-d)/(d||1);
+    nx+=(nx-t.x)*push;nz+=(nz-t.z)*push;
+   }
+  }
+  player.position.x=nx;player.position.z=nz;
   player.rotation.y=Math.atan2(dx,-dz);
+
+  stepTimer+=dt*(wantSprint?2.2:1.2);
+  if(grounded&&stepTimer>.55){stepTimer=0;sfx.step();}
  }
 
  if((keys[" "]||keys.space)&&grounded){
-  velocityY=9;
-  grounded=false;
+  velocityY=10.2;grounded=false;sfx.jump();
  }
- velocityY-=22*dt;
+ velocityY-=24*dt;
  player.position.y+=velocityY*dt;
 
- const floor=heightAt(player.position.x,player.position.z);
+ const floor=Math.max(-1.5,heightAt(player.position.x,player.position.z));
  if(player.position.y<=floor){
-  player.position.y=floor;
-  velocityY=0;
-  grounded=true;
+  player.position.y=floor;velocityY=0;grounded=true;
  }
 
- player.position.x=THREE.MathUtils.clamp(
-  player.position.x,-110,110);
- player.position.z=THREE.MathUtils.clamp(
-  player.position.z,-110,110);
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-102,102);
+ player.position.z=THREE.MathUtils.clamp(player.position.z,-102,102);
 
- // Simple walking animation
- for(let i=0;i<2;i++){
-  if(playerParts[2+i*3]){
-   playerParts[2+i*3].rotation.x=
-    moving?Math.sin(elapsed*10+i*Math.PI)*.5:0;
+ // Smooth limb swing animation
+ const freq=wantSprint?14:9;
+ const amp=moving?(wantSprint?.85:.55):0;
+ const swing=Math.sin(elapsed*freq)*amp;
+ playerRig.lLeg.rotation.x=swing;
+ playerRig.rLeg.rotation.x=-swing;
+ playerRig.lArm.rotation.x=-swing*.85;
+ playerRig.rArm.rotation.x=swing*.85;
+ playerRig.torso.position.y=1.22+(moving?Math.abs(Math.sin(elapsed*freq))*.07:Math.sin(elapsed*2.5)*.02);
+
+ // Dynamic FOV on sprint
+ const targetFOV=wantSprint?74:65;
+ camera.fov=THREE.MathUtils.lerp(camera.fov,targetFOV,dt*6);
+ camera.updateProjectionMatrix();
+}
+
+// ---- DINOSAURS AI & ANIMATION ----
+function updateDinos(dt){
+ let nearest=999;
+ roarCooldown=Math.max(0,roarCooldown-dt);
+
+ for(const dn of dinos){
+  dn.attackCD=Math.max(0,dn.attackCD-dt);
+  const dx=player.position.x-dn.mesh.position.x;
+  const dz=player.position.z-dn.mesh.position.z;
+  const dist=Math.hypot(dx,dz);
+  if(dist<nearest)nearest=dist;
+
+  let spd=dn.speedBase*.4;
+  let chasing=false;
+
+  if(dist<42){
+   chasing=true;
+   spd=dist<20?dn.speedBase*1.45:dn.speedBase;
+   if(dist>2.4*dn.scale){
+    dn.mesh.position.x+=(dx/dist)*spd*dt;
+    dn.mesh.position.z+=(dz/dist)*spd*dt;
+   }
+   dn.mesh.rotation.y=Math.atan2(-dx,-dz);
+
+   if(dist<18&&roarCooldown<=0){sfx.roar();roarCooldown=7;shake=Math.max(shake,.22);}
+   if(dist<2.9*dn.scale&&dn.attackCD<=0){
+    dn.attackCD=1.1;
+    health=Math.max(0,health-18);
+    shake=.45;sfx.hit();
+    $("dmgFlash").style.opacity=".9";
+    setTimeout(()=>$("dmgFlash").style.opacity="0",180);
+    if(health<=0)triggerGameOver();
+   }
+  }else{
+   dn.wanderAngle+=dt*(Math.random()-.5)*.9;
+   dn.mesh.position.x+=Math.sin(dn.wanderAngle)*spd*dt;
+   dn.mesh.position.z+=Math.cos(dn.wanderAngle)*spd*dt;
+   dn.mesh.position.x=THREE.MathUtils.clamp(dn.mesh.position.x,-95,95);
+   dn.mesh.position.z=THREE.MathUtils.clamp(dn.mesh.position.z,-95,95);
+   dn.mesh.rotation.y=Math.atan2(-Math.sin(dn.wanderAngle),-Math.cos(dn.wanderAngle));
+  }
+
+  dn.mesh.position.y=Math.max(-1.4,heightAt(dn.mesh.position.x,dn.mesh.position.z));
+  const wf=chasing?10:5;
+  dn.phase+=dt*wf;
+  dn.lLeg.rotation.x=Math.sin(dn.phase)*.55;
+  dn.rLeg.rotation.x=-Math.sin(dn.phase)*.55;
+  dn.tailPivot.rotation.y=Math.sin(dn.phase*.6)*.22;
+  dn.jaw.rotation.x=chasing?.25+Math.sin(elapsed*12)*.1:0;
+ }
+
+ $("alertBanner").style.opacity=nearest<24?"1":"0";
+}
+
+// ---- RADAR ----
+const radarCtx=$("radar").getContext("2d");
+function drawRadar(){
+ const w=120,cx=60,cy=60,scale=1.1;
+ radarCtx.clearRect(0,0,w,w);
+
+ radarCtx.strokeStyle="rgba(155,232,110,0.22)";
+ radarCtx.beginPath();radarCtx.arc(cx,cy,32,0,Math.PI*2);radarCtx.stroke();
+ radarCtx.beginPath();radarCtx.arc(cx,cy,52,0,Math.PI*2);radarCtx.stroke();
+
+ // Player center dot
+ radarCtx.fillStyle="#b8ff85";
+ radarCtx.beginPath();radarCtx.arc(cx,cy,3.5,0,Math.PI*2);radarCtx.fill();
+
+ // Dino blips rotated by camera yaw
+ for(const dn of dinos){
+  const rx=dn.mesh.position.x-player.position.x;
+  const rz=dn.mesh.position.z-player.position.z;
+  const cos=Math.cos(yaw),sin=Math.sin(yaw);
+  const dx=(rx*cos-rz*sin)*scale;
+  const dy=(rx*sin+rz*cos)*scale;
+  if(Math.hypot(dx,dy)<54){
+   radarCtx.fillStyle="#ff4d4d";
+   radarCtx.beginPath();radarCtx.arc(cx+dx,cy+dy,3.5,0,Math.PI*2);radarCtx.fill();
   }
  }
 }
 
-// ---------- CAMERA ----------
-
+// ---- CAMERA ----
 function updateCamera(dt){
- const distance=9;
+ const dist=8.6;
  const target=new THREE.Vector3(
-  player.position.x+Math.sin(yaw)*distance,
-  player.position.y+3.3+pitch*3,
-  player.position.z+Math.cos(yaw)*distance
+  player.position.x+Math.sin(yaw)*dist,
+  player.position.y+3.2+pitch*3.6,
+  player.position.z+Math.cos(yaw)*dist
  );
- camera.position.lerp(target,1-Math.exp(-5*dt));
- camera.lookAt(
-  player.position.x,
-  player.position.y+1.5,
-  player.position.z
- );
+ camera.position.lerp(target,1-Math.exp(-8*dt));
+ if(shake>0){
+  camera.position.x+=(Math.random()-.5)*shake;
+  camera.position.y+=(Math.random()-.5)*shake;
+  shake=Math.max(0,shake-dt*1.8);
+ }
+ camera.lookAt(player.position.x,player.position.y+1.65,player.position.z);
 }
 
-// ---------- DINOSAUR AI ----------
-
-function updateDino(dt){
- const dx=player.position.x-dino.position.x;
- const dz=player.position.z-dino.position.z;
- const distance=Math.hypot(dx,dz);
-
- if(distance<35&&distance>4){
-  const chaseSpeed=distance<15?3.5:1.5;
-  dino.position.x+=dx/distance*chaseSpeed*dt;
-  dino.position.z+=dz/distance*chaseSpeed*dt;
-  dino.rotation.y=Math.atan2(-dx,-dz);
- }
- else if(distance>=35){
-  dino.position.x+=Math.sin(elapsed*.25)*dt;
-  dino.position.z+=Math.cos(elapsed*.25)*dt;
- }
- dino.position.y=heightAt(dino.position.x,dino.position.z);
-}
-
-// ---------- DAY NIGHT ----------
-
+// ---- DAY/NIGHT & ENV ----
 function updateEnvironment(dt){
  elapsed+=dt;
+ const cycle=(Math.sin(elapsed*.022)+1)/2;
+ const day=THREE.MathUtils.lerp(.28,1,cycle);
 
- const cycle=(Math.sin(elapsed*.025)+1)/2;
- const daylight=THREE.MathUtils.lerp(.35,1,cycle);
-
- scene.background.setRGB(
-  .12+.4*daylight,
-  .19+.48*daylight,
-  .2+.52*daylight
- );
+ scene.background.setRGB(.09+.42*day,.14+.52*day,.18+.56*day);
  scene.fog.color.copy(scene.background);
- water.position.y=-2.4+Math.sin(elapsed*.8)*.07;
 
+ sunLight.intensity=.4+day*2.1;
+ sunLight.position.set(Math.cos(elapsed*.022)*80,35+day*70,-45);
+ hemiLight.intensity=.45+day*1.15;
+
+ water.position.y=-1.6+Math.sin(elapsed*.9)*.06;
+ fireflies.position.y=Math.sin(elapsed*.6)*.8;
  for(const c of clouds){
-  c.position.x+=dt*.5;
-  if(c.position.x>180)c.position.x=-180;
+  c.position.x+=dt*.8;if(c.position.x>180)c.position.x=-180;
  }
 
- $("day").textContent=cycle>.45?"TIME: DAY":"TIME: EVENING";
+ $("day").textContent=cycle>.6?"TIME: DAY":cycle>.3?"TIME: SUNSET":"TIME: NIGHT";
 }
 
-// ---------- GAME LOOP ----------
+function updateHUD(){
+ $("hpBar").style.width=health+"%";
+ $("hpText").textContent=Math.round(health);
+ $("stBar").style.width=stamina+"%";
+ $("stText").textContent=Math.round(stamina);
+ $("survived").textContent="SURVIVED: "+Math.floor(surviveTime)+"s";
+ $("location").textContent=Math.round(player.position.x)+" , "+Math.round(player.position.z);
+ drawRadar();
+}
+
+function triggerGameOver(){
+ dead=true;
+ document.exitPointerLock?.();
+ $("finalTime").textContent=`You survived ${Math.floor(surviveTime)} seconds on the island.`;
+ $("gameOver").style.display="flex";
+}
+
+function togglePause(){
+ paused=!paused;
+ $("pauseScreen").style.display=paused?"flex":"none";
+ if(paused)document.exitPointerLock?.();
+ else{clock.getDelta();animate();}
+}
 
 function animate(){
+ if(!started||paused||dead)return;
  requestAnimationFrame(animate);
- if(!started||paused)return;
 
- const dt=Math.min(clock.getDelta(),.04);
+ const dt=Math.min(clock.getDelta(),.045);
+ surviveTime+=dt;
  frames++;fpsTime+=dt;
-
- if(fpsTime>=1){
-  $("fps").textContent="FPS: "+frames;
-  frames=0;fpsTime=0;
- }
+ if(fpsTime>=1){$("fps").textContent="FPS: "+frames;frames=0;fpsTime=0;}
 
  updatePlayer(dt);
+ updateDinos(dt);
  updateCamera(dt);
- updateDino(dt);
  updateEnvironment(dt);
-
- $("location").textContent=
-  "X: "+Math.round(player.position.x)+
-  " | Z: "+Math.round(player.position.z);
+ updateHUD();
 
  renderer.render(scene,camera);
 }
 
-// ---------- INITIALIZATION ----------
-
 function init(){
- try{
-  scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x9ac9ce);
-  scene.fog=new THREE.Fog(0x9ac9ce,100,250);
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x88c2c9);
+ scene.fog=new THREE.FogExp2(0x88c2c9,.0055);
 
-  camera=new THREE.PerspectiveCamera(
-   65,innerWidth/innerHeight,.1,500
-  );
+ camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,520);
 
-  renderer=new THREE.WebGLRenderer({
-   antialias:true,powerPreference:"low-power"
-  });
-  renderer.setSize(innerWidth,innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
-  renderer.shadowMap.enabled=true;
-  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.2;
-
-  document.body.appendChild(renderer.domElement);
-
-  scene.add(new THREE.HemisphereLight(0xd9f0ff,0x35452b,1.8));
-
-  const sun=new THREE.DirectionalLight(0xffe9c6,2.3);
-  sun.position.set(-50,90,-40);
-  sun.castShadow=true;
-  sun.shadow.mapSize.set(1024,1024);
-  sun.shadow.camera.left=-100;
-  sun.shadow.camera.right=100;
-  sun.shadow.camera.top=100;
-  sun.shadow.camera.bottom=-100;
-  scene.add(sun);
-
-  createTerrain();
-  createWater();
-  createMountains();
-  createForest();
-  createRocks();
-  createPlants();
-  createClouds();
-  createParticles();
-  createPlayer();
-  createDinosaur();
-
-  setupInput();
-  clock=new THREE.Clock();
-
-  $("loading").style.display="none";
-  $("hud").style.display="block";
-  started=true;
-  animate();
-
- }catch(error){
-  console.error(error);
-  $("loading").innerHTML=
-   "<div><h2>WORLD ERROR</h2><p>"+error.message+
-   "</p><p>Refresh and try again.</p></div>";
- }
-}
-
-// ---------- PAUSE ----------
-
-$("pause").onclick=()=>{
- paused=true;
- $("pauseScreen").style.display="flex";
- document.exitPointerLock?.();
-};
-$("resume").onclick=()=>{
- paused=false;
- $("pauseScreen").style.display="none";
- clock.getDelta();
- animate();
-};
-$("home").onclick=()=>{
- location.reload();
-};
-
-// ---------- RESIZE ----------
-
-addEventListener("resize",()=>{
- if(!camera||!renderer)return;
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
  renderer.setSize(innerWidth,innerHeight);
-});
-
-})();
-</script>
-</body>
-</html>
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+ renderer.shadowMap.enabled=true;
+ renderer.shadow
