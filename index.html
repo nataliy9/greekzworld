@@ -943,4 +943,60 @@ function init(){
  renderer.setSize(innerWidth,innerHeight);
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
  renderer.shadowMap.enabled=true;
- renderer.shadow
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.18;
+ document.body.appendChild(renderer.domElement);
+
+ hemiLight=new THREE.HemisphereLight(0xdaf2ff,0x2f4225,1.5);
+ scene.add(hemiLight);
+
+ sunLight=new THREE.DirectionalLight(0xffe8be,2.4);
+ sunLight.position.set(-55,95,-45);
+ sunLight.castShadow=true;
+ sunLight.shadow.mapSize.set(2048,2048);
+ sunLight.shadow.camera.left=-110;sunLight.shadow.camera.right=110;
+ sunLight.shadow.camera.top=110;sunLight.shadow.camera.bottom=-110;
+ scene.add(sunLight);
+
+ createTerrain();
+ createWater();
+ createMountains();
+ createForest();
+ createRocksAndGrass();
+ createClouds();
+ createParticles();
+ createPlayer();
+
+ // 3 unique predators
+ spawnDino(24,-28,1.35,0x496930,4.1);
+ spawnDino(-38,22,1.0,0x6e4a2f,5.3);
+ spawnDino(42,35,0.85,0x3c5f58,6.0);
+
+ setupInput();
+ clock=new THREE.Clock();
+
+ $("loading").style.display="none";
+ $("hud").style.display="block";
+ started=true;
+ animate();
+}
+
+$("pause").onclick=togglePause;
+$("resume").onclick=togglePause;
+$("home").onclick=()=>location.reload();
+$("home2").onclick=()=>location.reload();
+$("retry").onclick=()=>location.reload();
+
+addEventListener("resize",()=>{
+ if(!camera||!renderer)return;
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+
+})();
+</script>
+</body>
+</html>
