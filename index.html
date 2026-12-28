@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GreekzWorld</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #101a14;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+header {
+  text-align: center;
+  padding: 45px 15px;
+  background: linear-gradient(135deg,#102c20,#172b45);
+}
+h1 { font-size: 42px; margin: 0; color: #a8ff75; }
+header p { color: #d0dfd0; }
+.world {
+  min-height: 65vh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 30px;
+  background:
+    linear-gradient(#0005,#0008),
+    url("https://images.unsplash.com/photo-1511497584788-876760111969?w=1200")
+    center/cover;
+}
+.panel {
+  background: #101a14dd;
+  padding: 30px;
+  border: 1px solid #8cff70;
+  border-radius: 15px;
+  max-width: 420px;
+  width: 100%;
+}
+button {
+  padding: 15px 30px;
+  background: #8cff70;
+  color: #102014;
+  border: 0;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 17px;
+}
+button:hover { background: white; }
+#status { color: #b8ff9e; margin-top: 20px; }
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #aaa;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🦖 GreekzWorld</h1>
+  <p>ENTER THE LOST DINOSAUR WORLD</p>
+</header>
+
+<main class="world">
+  <div class="panel">
+    <h2>Welcome Survivor!</h2>
+    <p>Explore a mysterious prehistoric island.</p>
+    <button onclick="startGame()">START GAME</button>
+    <p id="status">Your adventure awaits...</p>
+  </div>
+</main>
+
+<footer>GreekzWorld © 2026</footer>
+
+<script>
+function startGame() {
+  document.getElementById("status").textContent =
+    "Your adventure is beginning! 🦖";
+}
+</script>
+
+</body>
+</html>
